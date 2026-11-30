@@ -30,11 +30,10 @@ bail() {
 }
 
 theme_directory=/boot/grub/themes/biglinux
-artwork=$theme_directory/crypt-background.png
-font=/usr/share/grub/ter-u20n.pf2
+prompt_maker=/usr/lib/grub-theme-biglinux/crypt-prompt
 esp=/boot/efi
 
-for tool in grub-mkimage grub-script-check cryptsetup msgunfmt msgfmt gettext findmnt tar awk; do
+for tool in grub-mkimage grub-script-check cryptsetup findmnt tar awk; do
 	command -v "$tool" >/dev/null || bail "$tool is unavailable"
 done
 
@@ -81,9 +80,6 @@ if [[ $secure_boot != disabled ]] && ! command -v sbctl >/dev/null; then
 	bail "Secure Boot is $secure_boot and no signing tool is available"
 fi
 
-[[ -f $artwork ]] || bail "$artwork is missing"
-[[ -f $font ]] || bail "$font is missing"
-
 # Pick the directory holding our bootloader: an ESP shared with Windows also
 # has Microsoft/, and the order find returns is not alphabetical.
 candidates=()
@@ -118,104 +114,19 @@ esac
 subvolume=$(findmnt -no OPTIONS --target / | grep -o 'subvol=[^,]*' | cut -d= -f2)
 prefix="(cryptouuid/$crypt_uuid)${subvolume:-}/boot/grub"
 
-export TEXTDOMAINDIR=/usr/share/locale
-export TEXTDOMAIN=grub-theme-biglinux
-# The prompt belongs to the machine, not to whoever happens to run pacman: an
-# upgrade over SSH carries that person's LANG, which may be another language.
-language=$(awk -F= '$1 == "LANG" { gsub(/"/, "", $2); print $2; exit }' /etc/locale.conf 2>/dev/null)
-language=${language:-${LANG:-}}
-language=${language%%.*}
-[[ -n $language ]] || language=en
-export LANG=$language.UTF-8
-
-# The boot menu has GRUB's unicode font loaded next to the theme's and falls
-# back glyph by glyph. This prompt has only what is packed into it, so a
-# language Terminus cannot draw would face a row of empty boxes - worse than
-# reading the message in English. Terminus does cover Latin, Cyrillic, Greek
-# and Hebrew; it has no CJK.
-case $language in
-ja | ko | zh*)
-	if [[ -f /usr/share/grub/unicode.pf2 ]]; then
-		font=/usr/share/grub/unicode.pf2
-	else
-		# Better plain English in a font that draws than boxes.
-		export LANG=en.UTF-8
-		language=en
-	fi
-	;;
-esac
-
 workspace=$(mktemp -d) || bail 'no temporary directory available'
 trap 'rm -rf "$workspace"' EXIT
-mkdir -p "$workspace/locale" || bail 'the temporary directory is not writable'
-cp "$font" "$workspace/font.pf2" || bail 'the font could not be copied'
-cp "$artwork" "$workspace/background.png" || bail 'the artwork could not be copied'
-
-# GRUB ships catalogs for its own strings. Reuse the one matching the system
-# and rewrite the passphrase prompt: its default spells out the disk UUID,
-# which means nothing to the person typing the password.
-catalog=/boot/grub/locale/$language.mo
-# GRUB has no pt_BR for every language it has a pt for, and none at all for
-# English, where its own strings are already the source text.
-[[ -f $catalog ]] || catalog=/boot/grub/locale/${language%%_*}.mo
-if [[ -f $catalog ]] && msgunfmt "$catalog" >"$workspace/catalog.po"; then
-	# Replace the translation in place. The c-format flag has to go with it:
-	# it would make msgfmt reject a translation that drops the arguments.
-	awk -v replacement="$(gettext -- 'Encryption password: ')" '
-		/^#, c-format$/ { flag = $0; next }
-		/^msgid "Enter passphrase for/ {
-			print; print "msgstr \"" replacement "\""; flag = ""; inside = 1; next
-		}
-		inside && NF == 0 { inside = 0; print; next }
-		inside { next }
-		{ if (flag != "") { print flag; flag = "" } print }
-	' "$workspace/catalog.po" >"$workspace/prompt.po"
-else
-	# Without a catalog GRUB would print its own prompt, which spells out the
-	# device and its UUID and overruns the card. One entry is enough to
-	# replace it; the rest of GRUB stays in its original language.
-	{
-		printf '%s\n' 'msgid ""' 'msgstr ""' \
-			'"Content-Type: text/plain; charset=UTF-8\\n"' ''
-		printf '%s\n' 'msgid "Enter passphrase for %s%s%s (%s): "'
-		printf 'msgstr "%s"\n' "$(gettext -- 'Encryption password: ')"
-	} >"$workspace/prompt.po"
-fi
-msgfmt -o "$workspace/locale/$language.mo" "$workspace/prompt.po" ||
-	bail 'the translated prompt could not be compiled'
-
-# Terminus is 10 pixels wide at this size and the prompt is drawn 1024 pixels
-# wide, so centering is a matter of counting characters.
-center() {
-	local text=$1 length
-	length=$(printf '%s' "$text" | LC_ALL=C.UTF-8 wc -m)
-	printf '%*s%s' $(((102 - length) / 2)) '' "$text"
-}
-
-# GRUB prints the prompt itself, right after this indentation, so the text
-# belongs to the catalog above and must not be repeated here.
-prompt_indent=$(center "$(gettext -- 'Encryption password: ')")
-prompt_indent=${prompt_indent%%[! ]*}
+"$prompt_maker" "$workspace" || bail 'the prompt could not be prepared'
 
 # $root and $prefix belong to GRUB and are expanded at boot, not by the shell.
 # shellcheck disable=SC2016
 {
 	printf '# %s\n' "$signature"
-	printf '%s\n' 'set root=(memdisk)' 'set prefix=($root)/'
+	printf '%s\n' 'set root=(memdisk)' 'set prefix=($root)/' 'set crypt_dir=($root)'
 	printf 'insmod %s\n' all_video efi_gop video_bochs video_cirrus video \
 		gfxterm gfxterm_background font png gettext
-	printf '%s\n' 'loadfont /font.pf2' 'set locale_dir=($root)/locale' \
-		"set lang=$language" 'set gfxmode=1024x768,auto' 'terminal_output gfxterm' \
-		'background_image -m stretch /background.png'
-	printf '%s\n' 'echo ""' 'echo ""' 'echo ""' 'echo ""' 'echo ""' 'echo ""' 'echo ""' \
-		'echo ""' 'echo ""' 'echo ""' 'echo ""' 'echo ""' 'echo ""'
-	printf 'echo "%s"\n' "$(center "$(gettext -- 'This disk is protected by encryption')")"
-	printf '%s\n' 'echo ""'
-	printf 'echo "%s"\n' "$(center "$(gettext -- 'Type the disk password to continue')")"
-	printf '%s\n' 'echo ""'
-	printf 'echo "%s"\n' "$(center "$(gettext -- 'It does not appear while you type')")"
-	printf '%s\n' 'echo ""'
-	printf 'echo -n "%s"\n' "$prompt_indent"
+	printf '%s\n' 'loadfont /font.pf2'
+	cat "$workspace/prompt.cfg"
 	# Unlock this volume only: -a would also prompt for unrelated LUKS disks.
 	# Clearing the artwork lets the boot menu render with its own theme.
 	# The prefix needs the device in parentheses, exactly like grub.cfg writes

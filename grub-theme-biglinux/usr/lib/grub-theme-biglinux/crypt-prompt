@@ -1,0 +1,130 @@
+#!/usr/bin/env bash
+# Writes the themed passphrase prompt of an encrypted install into DIR:
+#
+#   crypt-prompt DIR
+#
+# Two GRUB images draw it: the core image grub-theme-biglinux-crypt builds,
+# and big-secureboot's signed one, which reads it from the ESP. DIR receives
+# background.png, font.pf2, locale/LANG.mo and prompt.cfg. The caller sets
+# crypt_dir to where GRUB finds DIR, loads font.pf2 or its own copy of that
+# font (a signed GRUB loads none from disk), runs prompt.cfg, and then runs
+# cryptomount, whose prompt GRUB prints where prompt.cfg leaves the cursor.
+# prompt.cfg holds plain commands only: GRUB may run it in its rescue parser.
+set -uo pipefail
+
+die() {
+	printf 'crypt-prompt: %s\n' "$*" >&2
+	exit 1
+}
+
+dir=${1:?usage: crypt-prompt DIR}
+artwork=/boot/grub/themes/biglinux/crypt-background.png
+font=/usr/share/grub/ter-u20n.pf2
+for tool in msgunfmt msgfmt gettext awk; do
+	command -v "$tool" >/dev/null || die "$tool is unavailable"
+done
+[[ -f $artwork ]] || die "$artwork is missing"
+[[ -f $font ]] || die "$font is missing"
+
+export TEXTDOMAINDIR=/usr/share/locale
+export TEXTDOMAIN=grub-theme-biglinux
+# The prompt belongs to the machine, not to whoever happens to run pacman: an
+# upgrade over SSH carries that person's LANG, which may be another language.
+language=$(awk -F= '$1 == "LANG" { gsub(/"/, "", $2); print $2; exit }' /etc/locale.conf 2>/dev/null)
+language=${language:-${LANG:-}}
+language=${language%%.*}
+[[ -n $language ]] || language=en
+export LANG=$language.UTF-8
+
+# The boot menu has GRUB's unicode font loaded next to the theme's and falls
+# back glyph by glyph. This prompt has only one font, so a language Terminus
+# cannot draw would face a row of empty boxes - worse than reading the message
+# in English. Terminus does cover Latin, Cyrillic, Greek and Hebrew; it has no
+# CJK.
+case $language in
+ja | ko | zh*)
+	if [[ -f /usr/share/grub/unicode.pf2 ]]; then
+		font=/usr/share/grub/unicode.pf2
+	else
+		# Better plain English in a font that draws than boxes.
+		export LANG=en.UTF-8
+		language=en
+	fi
+	;;
+esac
+
+mkdir -p "$dir/locale" || die "$dir is not writable"
+cp "$font" "$dir/font.pf2" || die 'the font could not be copied'
+cp "$artwork" "$dir/background.png" || die 'the artwork could not be copied'
+# GRUB picks gfxterm's font by the name inside the file: a .pf2 starts with
+# FILE, PFF2 and the NAME section, its length then the name and a NUL.
+name_length=$(od -An -tu4 --endian=big -j16 -N4 "$font" | tr -d '[:space:]')
+[[ $(head -c 16 "$font" | tail -c 4) == NAME && $name_length =~ ^[0-9]+$ ]] ||
+	die "$font is not a GRUB font"
+font_name=$(tail -c +21 "$font" | head -c $((name_length - 1)))
+
+# GRUB ships catalogs for its own strings. Reuse the one matching the system
+# and rewrite the passphrase prompt: its default spells out the disk UUID,
+# which means nothing to the person typing the password.
+catalog=/boot/grub/locale/$language.mo
+# GRUB has no pt_BR for every language it has a pt for, and none at all for
+# English, where its own strings are already the source text.
+[[ -f $catalog ]] || catalog=/boot/grub/locale/${language%%_*}.mo
+if [[ -f $catalog ]] && msgunfmt "$catalog" >"$dir/catalog.po"; then
+	# Replace the translation in place. The c-format flag has to go with it:
+	# it would make msgfmt reject a translation that drops the arguments.
+	awk -v replacement="$(gettext -- 'Encryption password: ')" '
+		/^#, c-format$/ { flag = $0; next }
+		/^msgid "Enter passphrase for/ {
+			print; print "msgstr \"" replacement "\""; flag = ""; inside = 1; next
+		}
+		inside && NF == 0 { inside = 0; print; next }
+		inside { next }
+		{ if (flag != "") { print flag; flag = "" } print }
+	' "$dir/catalog.po" >"$dir/prompt.po"
+	rm -f "$dir/catalog.po"
+else
+	# Without a catalog GRUB would print its own prompt, which spells out the
+	# device and its UUID and overruns the card. One entry is enough to
+	# replace it; the rest of GRUB stays in its original language.
+	{
+		printf '%s\n' 'msgid ""' 'msgstr ""' \
+			'"Content-Type: text/plain; charset=UTF-8\\n"' ''
+		printf '%s\n' 'msgid "Enter passphrase for %s%s%s (%s): "'
+		printf 'msgstr "%s"\n' "$(gettext -- 'Encryption password: ')"
+	} >"$dir/prompt.po"
+fi
+msgfmt -o "$dir/locale/$language.mo" "$dir/prompt.po" ||
+	die 'the translated prompt could not be compiled'
+rm -f "$dir/prompt.po"
+
+# Terminus is 10 pixels wide at this size and the prompt is drawn 1024 pixels
+# wide, so centering is a matter of counting characters.
+center() {
+	local text=$1 length
+	length=$(printf '%s' "$text" | LC_ALL=C.UTF-8 wc -m)
+	printf '%*s%s' $(((102 - length) / 2)) '' "$text"
+}
+
+# GRUB prints the prompt itself, right after this indentation, so the text
+# belongs to the catalog above and must not be repeated here.
+prompt_indent=$(center "$(gettext -- 'Encryption password: ')")
+prompt_indent=${prompt_indent%%[! ]*}
+
+# $crypt_dir belongs to GRUB and is expanded at boot, not by the shell.
+# shellcheck disable=SC2016
+{
+	printf 'set gfxterm_font="%s"\n' "$font_name"
+	printf '%s\n' 'set locale_dir=$crypt_dir/locale' "set lang=$language" \
+		'set gfxmode=1024x768,auto' 'terminal_output gfxterm' \
+		'background_image -m stretch $crypt_dir/background.png'
+	printf '%s\n' 'echo ""' 'echo ""' 'echo ""' 'echo ""' 'echo ""' 'echo ""' 'echo ""' \
+		'echo ""' 'echo ""' 'echo ""' 'echo ""' 'echo ""' 'echo ""'
+	printf 'echo "%s"\n' "$(center "$(gettext -- 'This disk is protected by encryption')")"
+	printf '%s\n' 'echo ""'
+	printf 'echo "%s"\n' "$(center "$(gettext -- 'Type the disk password to continue')")"
+	printf '%s\n' 'echo ""'
+	printf 'echo "%s"\n' "$(center "$(gettext -- 'It does not appear while you type')")"
+	printf '%s\n' 'echo ""'
+	printf 'echo -n "%s"\n' "$prompt_indent"
+} >"$dir/prompt.cfg" || die 'prompt.cfg could not be written'
