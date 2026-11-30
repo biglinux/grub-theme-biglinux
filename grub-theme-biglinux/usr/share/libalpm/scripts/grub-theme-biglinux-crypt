@@ -202,7 +202,7 @@ prompt_indent=${prompt_indent%%[! ]*}
 {
 	printf '# %s\n' "$signature"
 	printf '%s\n' 'set root=(memdisk)' 'set prefix=($root)/'
-	printf 'insmod %s\n' all_video efi_gop efi_uga video_bochs video_cirrus video \
+	printf 'insmod %s\n' all_video efi_gop video_bochs video_cirrus video \
 		gfxterm gfxterm_background font png gettext
 	printf '%s\n' 'loadfont /font.pf2' 'set locale_dir=($root)/locale' \
 		"set lang=$language" 'set gfxmode=1024x768,auto' 'terminal_output gfxterm' \
@@ -241,7 +241,7 @@ modules=(
 	memdisk tar configfile normal search search_fs_uuid part_gpt part_msdos
 	btrfs ext2 xfs f2fs fat cryptodisk luks luks2 argon2 pbkdf2
 	gcry_rijndael gcry_sha256 gcry_sha512
-	all_video efi_gop efi_uga video_bochs video_cirrus video
+	all_video efi_gop video_bochs video_cirrus video
 	gfxterm gfxterm_background font png gettext
 	echo test loadenv linux halt reboot minicmd
 )
