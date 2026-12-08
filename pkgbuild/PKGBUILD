@@ -12,7 +12,7 @@ pkgdesc="Grub theme"
 # belong to other packages. terminus-font owns the font it embeds: without it
 # the script finds none, gives up, and the whole feature silently never
 # happens on that machine.
-depends=('grub' 'update-grub' 'terminus-font' 'cryptsetup' 'gettext' 'util-linux' 'tar' 'awk')
+depends=('grub' 'update-grub' 'terminus-font' 'cryptsetup' 'gettext' 'util-linux' 'tar' 'awk' 'jq')
 optdepends=('sbctl: sign the rebuilt bootloader on a Secure Boot machine')
 backup=('etc/default/grub.d/biglinux.cfg')
 source=("git+https://github.com/biglinux/grub-theme-biglinux.git")
