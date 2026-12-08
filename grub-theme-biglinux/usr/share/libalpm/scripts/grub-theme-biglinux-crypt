@@ -75,7 +75,8 @@ for variable in /sys/firmware/efi/efivars/SecureBoot-*; do
 	esac
 	break
 done
-# sbctl resigns in its own hook, which runs after this one.
+# The new image is signed below with sbctl; its own hook does not run for a
+# grub upgrade.
 if [[ $secure_boot != disabled ]] && ! command -v sbctl >/dev/null; then
 	bail "Secure Boot is $secure_boot and no signing tool is available"
 fi
@@ -237,6 +238,13 @@ fallback=$esp/EFI/boot/bootx64.efi
 if [[ -f $fallback ]] && grep -aqF grub "$fallback"; then
 	install_image "$fallback" ||
 		printf '%s\n' "grub-theme-biglinux-crypt: $fallback is unchanged" >&2
+fi
+
+# Under Secure Boot with sbctl's keys the images just written start only once
+# signed; with Secure Boot off an unsigned image starts all the same.
+if command -v sbctl >/dev/null && ! sbctl sign-all -g; then
+	printf '%s\n' "grub-theme-biglinux-crypt: sbctl could not sign $target; run \"sudo sbctl sign-all\" before restarting" >&2
+	[[ $secure_boot == disabled ]] || exit 1
 fi
 
 printf '%s\n' "grub-theme-biglinux-crypt: encryption prompt written to $target"
