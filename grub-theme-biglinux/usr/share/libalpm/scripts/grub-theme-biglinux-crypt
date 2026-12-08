@@ -197,6 +197,31 @@ done
 image_size=$(stat -c '%s' "$workspace/grubx64.efi")
 ((image_size > 400000)) || bail 'the generated image is implausibly small'
 
+# Under Secure Boot the image starts only once signed by a key in the
+# firmware's db, so it is signed before anything on the ESP changes. sbctl
+# signs with keys it never enrolled as well, so its db certificate, from any
+# key directory sbctl has used, must be among the enrolled ones.
+sbctl_key_enrolled() {
+	local enrolled directory certificate
+	enrolled=$(sbctl list-enrolled-keys --json 2>/dev/null) || return 1
+	for directory in "$(awk '$1 == "keydir:" { print $2; exit }' /etc/sbctl/sbctl.conf 2>/dev/null)" \
+		/var/lib/sbctl/keys /usr/share/secureboot/keys; do
+		certificate=$(sed '/^-----/d' "$directory/db/db.pem" 2>/dev/null | tr -d '\n')
+		[[ -n $certificate && $enrolled == *"$certificate"* ]] && return 0
+	done
+	return 1
+}
+if command -v sbctl >/dev/null; then
+	if sbctl sign -o "$workspace/signed.efi" "$workspace/grubx64.efi" >/dev/null 2>"$workspace/sbctl.log"; then
+		mv -f "$workspace/signed.efi" "$workspace/grubx64.efi" || bail 'the signed image could not be kept'
+	elif [[ $secure_boot != disabled ]]; then
+		bail "Secure Boot is $secure_boot and sbctl could not sign the image: $(tr '\n' ' ' <"$workspace/sbctl.log")"
+	fi
+fi
+if [[ $secure_boot != disabled ]] && ! sbctl_key_enrolled; then
+	bail "Secure Boot is $secure_boot and the firmware's db holds no sbctl key that could be found"
+fi
+
 # Everything above happened in a temporary directory. What follows touches the
 # firmware's own copy of the bootloader, so it is the only part that can leave
 # the machine unable to start.
@@ -238,13 +263,6 @@ fallback=$esp/EFI/boot/bootx64.efi
 if [[ -f $fallback ]] && grep -aqF grub "$fallback"; then
 	install_image "$fallback" ||
 		printf '%s\n' "grub-theme-biglinux-crypt: $fallback is unchanged" >&2
-fi
-
-# Under Secure Boot with sbctl's keys the images just written start only once
-# signed; with Secure Boot off an unsigned image starts all the same.
-if command -v sbctl >/dev/null && ! sbctl sign-all -g; then
-	printf '%s\n' "grub-theme-biglinux-crypt: sbctl could not sign $target; run \"sudo sbctl sign-all\" before restarting" >&2
-	[[ $secure_boot == disabled ]] || exit 1
 fi
 
 printf '%s\n' "grub-theme-biglinux-crypt: encryption prompt written to $target"
