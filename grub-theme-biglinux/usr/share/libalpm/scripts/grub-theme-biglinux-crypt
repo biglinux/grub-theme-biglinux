@@ -199,17 +199,24 @@ image_size=$(stat -c '%s' "$workspace/grubx64.efi")
 
 # Under Secure Boot the image starts only once signed by a key in the
 # firmware's db, so it is signed before anything on the ESP changes. sbctl
-# signs with keys it never enrolled as well, so its db certificate, from any
-# key directory sbctl has used, must be among the enrolled ones.
+# signs with keys it never enrolled as well, so the db certificate it signs
+# with must be among the firmware's db entries. Its key directory is chosen
+# as sbctl 0.18 does: sbctl.conf, then the pre-0.14 location, then the default.
 sbctl_key_enrolled() {
-	local enrolled directory certificate
-	enrolled=$(sbctl list-enrolled-keys --json 2>/dev/null) || return 1
-	for directory in "$(awk '$1 == "keydir:" { print $2; exit }' /etc/sbctl/sbctl.conf 2>/dev/null)" \
-		/var/lib/sbctl/keys /usr/share/secureboot/keys; do
-		certificate=$(sed '/^-----/d' "$directory/db/db.pem" 2>/dev/null | tr -d '\n')
-		[[ -n $certificate && $enrolled == *"$certificate"* ]] && return 0
-	done
-	return 1
+	local keys=/var/lib/sbctl/keys configured certificate
+	if [[ -e /etc/sbctl/sbctl.conf ]]; then
+		configured=$(sed -n 's/^keydir:[[:space:]]*//p' /etc/sbctl/sbctl.conf | head -n 1)
+		configured=${configured%%[[:space:]]#*}
+		[[ $configured == \#* ]] && configured=
+		configured=${configured#[\"\']}
+		configured=${configured%[\"\']}
+		keys=${configured:-$keys}
+	elif [[ -e /usr/share/secureboot ]]; then
+		keys=/usr/share/secureboot/keys
+	fi
+	certificate=$(sed '/^-----/d' "$keys/db/db.pem" 2>/dev/null | tr -d '\r\n')
+	[[ -n $certificate ]] &&
+		grep -qxF -- "$certificate" < <(sbctl list-enrolled-keys --json 2>/dev/null | jq -r '.DB[]?.Raw')
 }
 if command -v sbctl >/dev/null; then
 	if sbctl sign -o "$workspace/signed.efi" "$workspace/grubx64.efi" >/dev/null 2>"$workspace/sbctl.log"; then
@@ -219,7 +226,7 @@ if command -v sbctl >/dev/null; then
 	fi
 fi
 if [[ $secure_boot != disabled ]] && ! sbctl_key_enrolled; then
-	bail "Secure Boot is $secure_boot and the firmware's db holds no sbctl key that could be found"
+	bail "Secure Boot is $secure_boot and the firmware's db does not hold the certificate sbctl signs with"
 fi
 
 # Everything above happened in a temporary directory. What follows touches the
@@ -233,7 +240,10 @@ fi
 # truncate the very loader the backup was meant to protect.
 install_image() {
 	local destination=$1 staged=$1.biglinux-new
-	cp -f "$workspace/grubx64.efi" "$staged" || return 1
+	cp -f "$workspace/grubx64.efi" "$staged" || {
+		rm -f "$staged"
+		return 1
+	}
 	# Keep the stock image as the way back, but never overwrite that backup
 	# with one of ours: after the first run the target is already themed.
 	if ! grep -aqF "$signature" "$destination"; then
@@ -257,10 +267,11 @@ install_image "$target" || {
 	exit 1
 }
 
-# The removable fallback is only ours to replace when it is also GRUB. Its
-# failure is not fatal: the machine still boots through the entry above.
+# The removable fallback is only ours to replace when it is this system's
+# GRUB, known the way the target is. Its failure is not fatal: the machine
+# still boots through the entry above.
 fallback=$esp/EFI/boot/bootx64.efi
-if [[ -f $fallback ]] && grep -aqF grub "$fallback"; then
+if [[ -f $fallback ]] && { grep -aqF "$signature" "$fallback" || grep -aqF "$crypt_uuid" "$fallback"; }; then
 	install_image "$fallback" ||
 		printf '%s\n' "grub-theme-biglinux-crypt: $fallback is unchanged" >&2
 fi
