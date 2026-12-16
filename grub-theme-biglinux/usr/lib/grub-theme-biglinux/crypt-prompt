@@ -98,11 +98,16 @@ if [[ -f $catalog ]] && msgunfmt --no-wrap "$catalog" >"$dir/catalog.po"; then
 	awk -v replacement="$(center "$(gettext -- 'Encryption password: ')")" '
 		/^#, c-format$/ { flag = $0; next }
 		/^msgid "Enter passphrase for/ {
-			print; print "msgstr \"" replacement "\""; flag = ""; inside = 1; next
+			print; print "msgstr \"" replacement "\""; flag = ""; inside = found = 1; next
 		}
 		inside && NF == 0 { inside = 0; print; next }
 		inside { next }
 		{ if (flag != "") { print flag; flag = "" } print }
+		# Some of GRUB'\''s catalogs do not translate the prompt at all.
+		END {
+			if (!found)
+				printf "\nmsgid \"Enter passphrase for %%s%%s%%s (%%s): \"\nmsgstr \"%s\"\n", replacement
+		}
 	' "$dir/catalog.po" >"$dir/prompt.po"
 	rm -f "$dir/catalog.po"
 else

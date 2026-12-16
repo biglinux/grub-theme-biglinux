@@ -13,3 +13,24 @@ msgstr "输入时不会显示"
 
 msgid "Encryption password: "
 msgstr "加密密码: "
+
+msgid "Type the disk password and press Enter"
+msgstr "请输入磁盘密码，然后按 Enter 键"
+
+msgid "Nothing appears as you type. After Enter, please wait."
+msgstr "输入时不会显示任何内容。按 Enter 键后请稍候。"
+
+msgid "Wrong password. Try again."
+msgstr "密码错误，请重试。"
+
+msgid "Check Caps Lock. After Enter, please wait."
+msgstr "请检查 Caps Lock。按 Enter 键后请稍候。"
+
+msgid "The disk could not be unlocked."
+msgstr "无法解锁磁盘。"
+
+msgid "Check Caps Lock and the keyboard."
+msgstr "请检查 Caps Lock 和键盘。"
+
+msgid "Press Enter to restart and try again."
+msgstr "按 Enter 键重新启动并重试。"

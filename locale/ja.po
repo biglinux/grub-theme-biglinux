@@ -13,3 +13,24 @@ msgstr "入力中は表示されません"
 
 msgid "Encryption password: "
 msgstr "暗号化パスワード: "
+
+msgid "Type the disk password and press Enter"
+msgstr "ディスクのパスワードを入力して Enter キーを押してください"
+
+msgid "Nothing appears as you type. After Enter, please wait."
+msgstr "入力中は何も表示されません。Enter キーを押したらお待ちください。"
+
+msgid "Wrong password. Try again."
+msgstr "パスワードが違います。もう一度入力してください。"
+
+msgid "Check Caps Lock. After Enter, please wait."
+msgstr "Caps Lock を確認してください。Enter キーを押したらお待ちください。"
+
+msgid "The disk could not be unlocked."
+msgstr "ディスクのロックを解除できませんでした。"
+
+msgid "Check Caps Lock and the keyboard."
+msgstr "Caps Lock とキーボードを確認してください。"
+
+msgid "Press Enter to restart and try again."
+msgstr "Enter キーを押すと再起動してやり直します。"

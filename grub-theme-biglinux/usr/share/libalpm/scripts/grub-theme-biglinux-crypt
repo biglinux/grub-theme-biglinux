@@ -269,6 +269,7 @@ sbctl_key_enrolled() {
 	if [[ -e /etc/sbctl/sbctl.conf ]]; then
 		configured=$(sed -n 's/^keydir:[[:space:]]*//p' /etc/sbctl/sbctl.conf | head -n 1)
 		configured=${configured%%[[:space:]]#*}
+		configured=${configured%"${configured##*[![:space:]]}"}
 		[[ $configured == \#* ]] && configured=
 		configured=${configured#[\"\']}
 		configured=${configured%[\"\']}
