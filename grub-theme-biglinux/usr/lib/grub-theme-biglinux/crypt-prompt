@@ -28,7 +28,7 @@ die() {
 
 dir=${1:?usage: crypt-prompt DIR}
 theme=/boot/grub/themes/biglinux
-font=/usr/share/grub/ter-u20b.pf2
+font=$theme/ter-u20b.pf2
 for tool in msgunfmt msgfmt gettext awk; do
 	command -v "$tool" >/dev/null || die "$tool is unavailable"
 done
@@ -47,6 +47,15 @@ language=${language%%.*}
 [[ -n $language ]] || language=en
 unset LC_ALL LC_MESSAGES
 export LANG=$language.UTF-8 LANGUAGE=$language
+
+# GRUB reorders right-to-left text, which moves the padding that centers each
+# line to the other side: English reads better than a screen half off the card.
+case $language in
+he | he_*)
+	export LANG=en.UTF-8 LANGUAGE=en
+	language=en
+	;;
+esac
 
 # The boot menu has GRUB's unicode font loaded next to the theme's and falls
 # back glyph by glyph. This prompt has only one font, so a language Terminus
@@ -83,6 +92,14 @@ center() {
 	local text=$1 length
 	length=$(printf '%s' "$text" | LC_ALL=C.UTF-8 wc -m)
 	printf '%*s%s' $(((102 - length) / 2)) '' "$text"
+}
+
+# TEXT made safe inside GRUB's double quotes.
+escape() {
+	local text=$1
+	text=${text//\\/\\\\}
+	text=${text//\"/\\\"}
+	printf '%s' "${text//\$/\\\$}"
 }
 
 # GRUB ships catalogs for its own strings. Reuse the one matching the system
@@ -167,11 +184,11 @@ rm -f "$dir/prompt.po"
 		'background_image -m normal $crypt_dir/background.png'
 	printf '%s\n' 'echo ""' 'echo ""' 'echo ""' 'echo ""' 'echo ""' 'echo ""' 'echo ""' \
 		'echo ""' 'echo ""' 'echo ""' 'echo ""' 'echo ""' 'echo ""' 'echo ""'
-	printf 'echo "%s"\n' "$(center "$(gettext -- 'This disk is protected by encryption')")"
+	printf 'echo "%s"\n' "$(escape "$(center "$(gettext -- 'This disk is protected by encryption')")")"
 	printf '%s\n' 'echo ""'
-	printf 'echo "%s"\n' "$(center "$(gettext -- 'Type the disk password to continue')")"
+	printf 'echo "%s"\n' "$(escape "$(center "$(gettext -- 'Type the disk password to continue')")")"
 	printf '%s\n' 'echo ""'
-	printf 'echo "%s"\n' "$(center "$(gettext -- 'It does not appear while you type')")"
+	printf 'echo "%s"\n' "$(escape "$(center "$(gettext -- 'It does not appear while you type')")")"
 	printf '%s\n' 'echo ""'
 } >"$dir/prompt.cfg" || die 'prompt.cfg could not be written'
 
@@ -190,14 +207,9 @@ mkdir -p "$dir/unlock-locale" || die "$dir is not writable"
 		'msgid "Invalid passphrase."' 'msgstr " "'
 } | msgfmt -o "$dir/unlock-locale/$language.mo" - || die 'the field prompt could not be compiled'
 
-# One centered line in COLOR, safe inside GRUB's double quotes.
+# One centered line in COLOR.
 say() {
-	local color=$1 text
-	text=$(center "$2")
-	text=${text//\\/\\\\}
-	text=${text//\"/\\\"}
-	text=${text//\$/\\\$}
-	printf 'set color_normal=%s/black\necho "%s"\n' "$color" "$text"
+	printf 'set color_normal=%s/black\necho "%s"\n' "$1" "$(escape "$(center "$2")")"
 }
 
 top=$(printf 'echo ""\n%.0s' {1..19})
