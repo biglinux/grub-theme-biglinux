@@ -1,11 +1,7 @@
 # GRUB2 gfxmenu Linux theme
 # Designed for Rafael Ruscher <rruscher@gmail.com>
-#
-# The card, the font and the proportions match the encryption prompt the core
-# image draws right before this menu, so the two screens read as one product.
 # Global Property
 title-text: ""
-desktop-image: "background.png"
 desktop-color: "#000000"
 terminal-font: "Terminus Regular 20"
 terminal-left: "0"
@@ -36,14 +32,14 @@ terminal-border: "0"
     file = "biglinux-grub.png"
 }
 
-# Show the boot menu, on the card the encryption prompt also uses
+# Show the boot menu
 + boot_menu {
-    left = 16%
+    left = 50%-310
     top = 32%
-    width = 68%
+    width = 620
     height = 44%
 
-    item_font = "Terminus Regular 20"
+    item_font = "Terminus Bold 20"
     item_color = "#ececec"
 
     selected_item_color = "#ffffff"
