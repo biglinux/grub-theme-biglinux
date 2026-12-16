@@ -13,3 +13,24 @@ msgstr "Il n'apparaît pas pendant la saisie"
 
 msgid "Encryption password: "
 msgstr "Mot de passe de chiffrement : "
+
+msgid "Type the disk password and press Enter"
+msgstr "Saisissez le mot de passe du disque puis Entrée"
+
+msgid "Nothing appears as you type. After Enter, please wait."
+msgstr "La saisie reste invisible. Après Entrée, patientez."
+
+msgid "Wrong password. Try again."
+msgstr "Mot de passe incorrect. Réessayez."
+
+msgid "Check Caps Lock. After Enter, please wait."
+msgstr "Vérifiez Verr Maj. Après Entrée, patientez."
+
+msgid "The disk could not be unlocked."
+msgstr "Impossible de déverrouiller le disque."
+
+msgid "Check Caps Lock and the keyboard."
+msgstr "Vérifiez Verr Maj et le clavier."
+
+msgid "Press Enter to restart and try again."
+msgstr "Appuyez sur Entrée pour redémarrer et réessayer."

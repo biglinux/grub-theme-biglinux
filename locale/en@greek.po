@@ -13,3 +13,24 @@ msgstr "It does not appear while you type"
 
 msgid "Encryption password: "
 msgstr "Encryption password: "
+
+msgid "Type the disk password and press Enter"
+msgstr "Type the disk password and press Enter"
+
+msgid "Nothing appears as you type. After Enter, please wait."
+msgstr "Nothing appears as you type. After Enter, please wait."
+
+msgid "Wrong password. Try again."
+msgstr "Wrong password. Try again."
+
+msgid "Check Caps Lock. After Enter, please wait."
+msgstr "Check Caps Lock. After Enter, please wait."
+
+msgid "The disk could not be unlocked."
+msgstr "The disk could not be unlocked."
+
+msgid "Check Caps Lock and the keyboard."
+msgstr "Check Caps Lock and the keyboard."
+
+msgid "Press Enter to restart and try again."
+msgstr "Press Enter to restart and try again."

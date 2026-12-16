@@ -13,3 +13,24 @@ msgstr "Tekirabika ng'owandiika"
 
 msgid "Encryption password: "
 msgstr "Ekisumuluzo ky'okusiba: "
+
+msgid "Type the disk password and press Enter"
+msgstr "Wandiika ekisumuluzo kya diski onyige Enter"
+
+msgid "Nothing appears as you type. After Enter, please wait."
+msgstr "By'owandiika tebirabika. Bw'onyiga Enter, linda."
+
+msgid "Wrong password. Try again."
+msgstr "Ekisumuluzo kikyamu. Ddamu ogezeeko."
+
+msgid "Check Caps Lock. After Enter, please wait."
+msgstr "Kebera Caps Lock. Bw'onyiga Enter, linda."
+
+msgid "The disk could not be unlocked."
+msgstr "Disiki tesobodde kusumululwa."
+
+msgid "Check Caps Lock and the keyboard."
+msgstr "Kebera Caps Lock ne keyboard."
+
+msgid "Press Enter to restart and try again."
+msgstr "Nyiga Enter otandike buto ogezeeko."

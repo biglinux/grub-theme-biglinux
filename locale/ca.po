@@ -13,3 +13,24 @@ msgstr "No apareix mentre escriviu"
 
 msgid "Encryption password: "
 msgstr "Contrasenya de xifratge: "
+
+msgid "Type the disk password and press Enter"
+msgstr "Escriviu la contrasenya del disc i premeu Retorn"
+
+msgid "Nothing appears as you type. After Enter, please wait."
+msgstr "No es mostra res en escriure. Després de Retorn espereu."
+
+msgid "Wrong password. Try again."
+msgstr "Contrasenya incorrecta. Torneu-ho a provar."
+
+msgid "Check Caps Lock. After Enter, please wait."
+msgstr "Comproveu Bloq Maj. Després de Retorn, espereu."
+
+msgid "The disk could not be unlocked."
+msgstr "No s'ha pogut desblocar el disc."
+
+msgid "Check Caps Lock and the keyboard."
+msgstr "Comproveu Bloq Maj i el teclat."
+
+msgid "Press Enter to restart and try again."
+msgstr "Premeu Retorn per reiniciar i tornar-ho a provar."

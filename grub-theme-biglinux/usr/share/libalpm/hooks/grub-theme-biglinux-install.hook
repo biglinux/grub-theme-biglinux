@@ -1,10 +1,12 @@
+# zz-update-grub.hook writes the menu once when the transaction ends, and it
+# covers this package; without it the menu is written here.
 [Trigger]
 Type = Package
 Operation = Install
 Operation = Upgrade
-Target =  grub-theme-biglinux
+Target = grub-theme-biglinux
 
 [Action]
 Description = Regenerating the GRUB menu with the BigLinux defaults...
 When = PostTransaction
-Exec = /usr/bin/update-grub
+Exec = /bin/sh -c '[ -e /usr/share/libalpm/hooks/zz-update-grub.hook ] || exec /usr/bin/update-grub'

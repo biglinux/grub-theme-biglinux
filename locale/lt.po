@@ -13,3 +13,24 @@ msgstr "Jis nerodomas rašant"
 
 msgid "Encryption password: "
 msgstr "Šifravimo slaptažodis: "
+
+msgid "Type the disk password and press Enter"
+msgstr "Įveskite disko slaptažodį ir paspauskite Enter"
+
+msgid "Nothing appears as you type. After Enter, please wait."
+msgstr "Rašant nieko nerodoma. Paspaudę Enter palaukite."
+
+msgid "Wrong password. Try again."
+msgstr "Neteisingas slaptažodis. Bandykite dar kartą."
+
+msgid "Check Caps Lock. After Enter, please wait."
+msgstr "Patikrinkite Caps Lock. Po Enter palaukite."
+
+msgid "The disk could not be unlocked."
+msgstr "Disko atrakinti nepavyko."
+
+msgid "Check Caps Lock and the keyboard."
+msgstr "Patikrinkite Caps Lock ir klaviatūrą."
+
+msgid "Press Enter to restart and try again."
+msgstr "Paspauskite Enter, kad paleistumėte iš naujo."

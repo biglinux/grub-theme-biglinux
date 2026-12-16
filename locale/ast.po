@@ -13,3 +13,24 @@ msgstr "Nun apaez mentanto escribes"
 
 msgid "Encryption password: "
 msgstr "Contraseña de cifráu: "
+
+msgid "Type the disk password and press Enter"
+msgstr "Escribi la contraseña del discu y calca Intro"
+
+msgid "Nothing appears as you type. After Enter, please wait."
+msgstr "Nun s'amuesa lo qu'escribes. Tres d'Intro, aguarda."
+
+msgid "Wrong password. Try again."
+msgstr "Contraseña incorreuta. Volvi tentalo."
+
+msgid "Check Caps Lock. After Enter, please wait."
+msgstr "Comprueba Bloq Mayús. Tres d'Intro, aguarda."
+
+msgid "The disk could not be unlocked."
+msgstr "Nun se pudo desbloquiar el discu."
+
+msgid "Check Caps Lock and the keyboard."
+msgstr "Comprueba Bloq Mayús y el tecláu."
+
+msgid "Press Enter to restart and try again."
+msgstr "Calca Intro pa reaniciar y volver tentalo."

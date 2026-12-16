@@ -13,3 +13,24 @@ msgstr "აკრეფისას ის არ ჩანს"
 
 msgid "Encryption password: "
 msgstr "დაშიფვრის პაროლი: "
+
+msgid "Type the disk password and press Enter"
+msgstr "შეიყვანეთ დისკის პაროლი და დააჭირეთ Enter-ს"
+
+msgid "Nothing appears as you type. After Enter, please wait."
+msgstr "აკრეფისას არაფერი ჩანს. Enter-ის შემდეგ დაელოდეთ."
+
+msgid "Wrong password. Try again."
+msgstr "არასწორი პაროლი. სცადეთ ხელახლა."
+
+msgid "Check Caps Lock. After Enter, please wait."
+msgstr "შეამოწმეთ Caps Lock. Enter-ის შემდეგ დაელოდეთ."
+
+msgid "The disk could not be unlocked."
+msgstr "დისკის განბლოკვა ვერ მოხერხდა."
+
+msgid "Check Caps Lock and the keyboard."
+msgstr "შეამოწმეთ Caps Lock და კლავიატურა."
+
+msgid "Press Enter to restart and try again."
+msgstr "გადასატვირთად დააჭირეთ Enter-ს."

@@ -13,3 +13,24 @@ msgstr "Ne prikazuje se dok tipkate"
 
 msgid "Encryption password: "
 msgstr "Lozinka šifriranja: "
+
+msgid "Type the disk password and press Enter"
+msgstr "Upišite lozinku diska i pritisnite Enter"
+
+msgid "Nothing appears as you type. After Enter, please wait."
+msgstr "Upis se ne prikazuje. Nakon Entera pričekajte."
+
+msgid "Wrong password. Try again."
+msgstr "Pogrešna lozinka. Pokušajte ponovno."
+
+msgid "Check Caps Lock. After Enter, please wait."
+msgstr "Provjerite Caps Lock. Nakon Entera pričekajte."
+
+msgid "The disk could not be unlocked."
+msgstr "Disk nije bilo moguće otključati."
+
+msgid "Check Caps Lock and the keyboard."
+msgstr "Provjerite Caps Lock i tipkovnicu."
+
+msgid "Press Enter to restart and try again."
+msgstr "Pritisnite Enter za ponovno pokretanje."

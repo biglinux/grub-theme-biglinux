@@ -13,3 +13,24 @@ msgstr "Ĝi ne aperas dum vi tajpas"
 
 msgid "Encryption password: "
 msgstr "Ĉifrada pasvorto: "
+
+msgid "Type the disk password and press Enter"
+msgstr "Tajpu la pasvorton de la disko kaj premu Enigon"
+
+msgid "Nothing appears as you type. After Enter, please wait."
+msgstr "Nenio aperas dum tajpado. Post Enigo, atendu."
+
+msgid "Wrong password. Try again."
+msgstr "Malĝusta pasvorto. Provu denove."
+
+msgid "Check Caps Lock. After Enter, please wait."
+msgstr "Kontrolu majusklan baskulon. Post Enigo, atendu."
+
+msgid "The disk could not be unlocked."
+msgstr "Ne eblis malŝlosi la diskon."
+
+msgid "Check Caps Lock and the keyboard."
+msgstr "Kontrolu majusklan baskulon kaj la klavaron."
+
+msgid "Press Enter to restart and try again."
+msgstr "Premu Enigon por restartigi kaj reprovi."

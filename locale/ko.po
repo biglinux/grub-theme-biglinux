@@ -13,3 +13,24 @@ msgstr "입력하는 동안 표시되지 않습니다"
 
 msgid "Encryption password: "
 msgstr "암호화 암호: "
+
+msgid "Type the disk password and press Enter"
+msgstr "디스크 암호를 입력하고 Enter 키를 누르세요"
+
+msgid "Nothing appears as you type. After Enter, please wait."
+msgstr "입력하는 동안 아무것도 표시되지 않습니다. Enter 키를 누른 후 기다려 주세요."
+
+msgid "Wrong password. Try again."
+msgstr "암호가 틀렸습니다. 다시 시도하세요."
+
+msgid "Check Caps Lock. After Enter, please wait."
+msgstr "Caps Lock을 확인하세요. Enter 키를 누른 후 기다려 주세요."
+
+msgid "The disk could not be unlocked."
+msgstr "디스크 잠금을 해제하지 못했습니다."
+
+msgid "Check Caps Lock and the keyboard."
+msgstr "Caps Lock과 키보드를 확인하세요."
+
+msgid "Press Enter to restart and try again."
+msgstr "Enter 키를 눌러 다시 시작한 후 다시 시도하세요."

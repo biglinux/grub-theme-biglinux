@@ -13,3 +13,24 @@ msgstr "Se ei näy kirjoittaessasi"
 
 msgid "Encryption password: "
 msgstr "Salauksen salasana: "
+
+msgid "Type the disk password and press Enter"
+msgstr "Kirjoita levyn salasana ja paina Enter"
+
+msgid "Nothing appears as you type. After Enter, please wait."
+msgstr "Kirjoitus ei näy. Odota Enterin painamisen jälkeen."
+
+msgid "Wrong password. Try again."
+msgstr "Väärä salasana. Yritä uudelleen."
+
+msgid "Check Caps Lock. After Enter, please wait."
+msgstr "Tarkista Caps Lock. Odota Enterin jälkeen."
+
+msgid "The disk could not be unlocked."
+msgstr "Levyn lukitusta ei voitu avata."
+
+msgid "Check Caps Lock and the keyboard."
+msgstr "Tarkista Caps Lock ja näppäimistö."
+
+msgid "Press Enter to restart and try again."
+msgstr "Käynnistä uudelleen painamalla Enter."

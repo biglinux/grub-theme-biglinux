@@ -13,3 +13,24 @@ msgstr "Gépelés közben nem jelenik meg"
 
 msgid "Encryption password: "
 msgstr "Titkosítási jelszó: "
+
+msgid "Type the disk password and press Enter"
+msgstr "Írja be a lemez jelszavát, és nyomjon Entert"
+
+msgid "Nothing appears as you type. After Enter, please wait."
+msgstr "Gépeléskor semmi sem látszik. Enter után várjon."
+
+msgid "Wrong password. Try again."
+msgstr "Hibás jelszó. Próbálja újra."
+
+msgid "Check Caps Lock. After Enter, please wait."
+msgstr "Ellenőrizze a Caps Lockot. Enter után várjon."
+
+msgid "The disk could not be unlocked."
+msgstr "A lemezt nem sikerült feloldani."
+
+msgid "Check Caps Lock and the keyboard."
+msgstr "Ellenőrizze a Caps Lockot és a billentyűzetet."
+
+msgid "Press Enter to restart and try again."
+msgstr "Nyomjon Entert az újraindításhoz."

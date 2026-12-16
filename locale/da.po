@@ -13,3 +13,24 @@ msgstr "Den vises ikke, mens du skriver"
 
 msgid "Encryption password: "
 msgstr "Krypteringsadgangskode: "
+
+msgid "Type the disk password and press Enter"
+msgstr "Indtast diskens adgangskode, og tryk Enter"
+
+msgid "Nothing appears as you type. After Enter, please wait."
+msgstr "Intet vises, mens du skriver. Vent efter Enter."
+
+msgid "Wrong password. Try again."
+msgstr "Forkert adgangskode. Prøv igen."
+
+msgid "Check Caps Lock. After Enter, please wait."
+msgstr "Tjek Caps Lock. Vent efter Enter."
+
+msgid "The disk could not be unlocked."
+msgstr "Disken kunne ikke låses op."
+
+msgid "Check Caps Lock and the keyboard."
+msgstr "Tjek Caps Lock og tastaturet."
+
+msgid "Press Enter to restart and try again."
+msgstr "Tryk Enter for at genstarte og prøve igen."

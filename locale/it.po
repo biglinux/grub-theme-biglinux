@@ -13,3 +13,24 @@ msgstr "Non viene mostrata mentre digiti"
 
 msgid "Encryption password: "
 msgstr "Password di crittografia: "
+
+msgid "Type the disk password and press Enter"
+msgstr "Digita la password del disco e premi Invio"
+
+msgid "Nothing appears as you type. After Enter, please wait."
+msgstr "Ciò che scrivi non appare. Dopo Invio, attendi."
+
+msgid "Wrong password. Try again."
+msgstr "Password errata. Riprova."
+
+msgid "Check Caps Lock. After Enter, please wait."
+msgstr "Controlla Bloc Maiusc. Dopo Invio, attendi."
+
+msgid "The disk could not be unlocked."
+msgstr "Impossibile sbloccare il disco."
+
+msgid "Check Caps Lock and the keyboard."
+msgstr "Controlla Bloc Maiusc e la tastiera."
+
+msgid "Press Enter to restart and try again."
+msgstr "Premi Invio per riavviare e riprovare."
