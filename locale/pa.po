@@ -13,3 +13,24 @@ msgstr "ਲਿਖਣ ਵੇਲੇ ਇਹ ਨਹੀਂ ਦਿਖਦਾ"
 
 msgid "Encryption password: "
 msgstr "ਇਨਕ੍ਰਿਪਸ਼ਨ ਪਾਸਵਰਡ: "
+
+msgid "Type the disk password and press Enter"
+msgstr "ਡਿਸਕ ਦਾ ਪਾਸਵਰਡ ਲਿਖੋ ਅਤੇ Enter ਦਬਾਓ"
+
+msgid "Nothing appears as you type. After Enter, please wait."
+msgstr "ਲਿਖਣ ਵੇਲੇ ਕੁਝ ਨਹੀਂ ਦਿਸਦਾ। Enter ਪਿੱਛੋਂ ਉਡੀਕੋ।"
+
+msgid "Wrong password. Try again."
+msgstr "ਗਲਤ ਪਾਸਵਰਡ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।"
+
+msgid "Check Caps Lock. After Enter, please wait."
+msgstr "Caps Lock ਜਾਂਚੋ। Enter ਪਿੱਛੋਂ ਉਡੀਕੋ।"
+
+msgid "The disk could not be unlocked."
+msgstr "ਡਿਸਕ ਅਨਲੌਕ ਨਹੀਂ ਹੋ ਸਕੀ।"
+
+msgid "Check Caps Lock and the keyboard."
+msgstr "Caps Lock ਅਤੇ ਕੀਬੋਰਡ ਜਾਂਚੋ।"
+
+msgid "Press Enter to restart and try again."
+msgstr "ਮੁੜ-ਚਾਲੂ ਕਰਨ ਲਈ Enter ਦਬਾਓ।"

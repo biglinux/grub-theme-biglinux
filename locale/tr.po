@@ -13,3 +13,24 @@ msgstr "Yazarken görünmez"
 
 msgid "Encryption password: "
 msgstr "Şifreleme parolası: "
+
+msgid "Type the disk password and press Enter"
+msgstr "Disk parolasını yazıp Enter'a basın"
+
+msgid "Nothing appears as you type. After Enter, please wait."
+msgstr "Yazdıklarınız görünmez. Enter'dan sonra bekleyin."
+
+msgid "Wrong password. Try again."
+msgstr "Yanlış parola. Yeniden deneyin."
+
+msgid "Check Caps Lock. After Enter, please wait."
+msgstr "Caps Lock'u denetleyin. Enter'dan sonra bekleyin."
+
+msgid "The disk could not be unlocked."
+msgstr "Diskin kilidi açılamadı."
+
+msgid "Check Caps Lock and the keyboard."
+msgstr "Caps Lock'u ve klavyeyi denetleyin."
+
+msgid "Press Enter to restart and try again."
+msgstr "Yeniden başlatmak için Enter'a basın."

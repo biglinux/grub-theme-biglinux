@@ -13,3 +13,24 @@ msgstr "Ela não aparece enquanto você digita"
 
 msgid "Encryption password: "
 msgstr "Senha da criptografia: "
+
+msgid "Type the disk password and press Enter"
+msgstr "Digite a senha do disco e pressione Enter"
+
+msgid "Nothing appears as you type. After Enter, please wait."
+msgstr "Nada aparece ao digitar. Após o Enter, aguarde."
+
+msgid "Wrong password. Try again."
+msgstr "Senha incorreta. Tente de novo."
+
+msgid "Check Caps Lock. After Enter, please wait."
+msgstr "Confira o Caps Lock. Após o Enter, aguarde."
+
+msgid "The disk could not be unlocked."
+msgstr "Não foi possível desbloquear o disco."
+
+msgid "Check Caps Lock and the keyboard."
+msgstr "Confira o Caps Lock e o teclado."
+
+msgid "Press Enter to restart and try again."
+msgstr "Pressione Enter para reiniciar e tentar de novo."

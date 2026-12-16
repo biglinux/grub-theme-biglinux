@@ -4,12 +4,21 @@
 #   crypt-prompt DIR
 #
 # Two GRUB images draw it: the core image grub-theme-biglinux-crypt builds,
-# and big-secureboot's signed one, which reads it from the ESP. DIR receives
-# background.png, font.pf2, locale/LANG.mo and prompt.cfg. The caller sets
-# crypt_dir to where GRUB finds DIR, loads font.pf2 or its own copy of that
-# font (a signed GRUB loads none from disk), runs prompt.cfg, and then runs
-# cryptomount, whose prompt GRUB prints where prompt.cfg leaves the cursor.
-# prompt.cfg holds plain commands only: GRUB may run it in its rescue parser.
+# and big-secureboot's signed one, which reads it from the ESP. The caller sets
+# crypt_dir to where GRUB finds DIR and loads font.pf2 or its own copy of that
+# font (a signed GRUB loads none from disk). DIR then offers two screens:
+#
+# - unlock.cfg, a script for GRUB's normal mode: with crypt_uuid set, source it,
+#   once per disk, with crypt_step (as in 1/2) when there are several. It asks
+#   for the passphrase, redrawing the screen on every attempt. After five
+#   failures it restarts the machine, or, with several disks, leaves that disk
+#   to the caller's cryptomount: one of them may be missing, and a failed
+#   cryptomount does not say so. It is not written for CJK.
+# - prompt.cfg, plain commands the rescue parser can run too: it draws once,
+#   and cryptomount prints its prompt where it leaves the cursor.
+#
+# Either way the caller then runs cryptomount, which asks nothing for a disk
+# unlock.cfg already opened.
 set -uo pipefail
 
 die() {
@@ -18,12 +27,14 @@ die() {
 }
 
 dir=${1:?usage: crypt-prompt DIR}
-artwork=/boot/grub/themes/biglinux/crypt-background.png
-font=/usr/share/grub/ter-u20n.pf2
+theme=/boot/grub/themes/biglinux
+font=/usr/share/grub/ter-u20b.pf2
 for tool in msgunfmt msgfmt gettext awk; do
 	command -v "$tool" >/dev/null || die "$tool is unavailable"
 done
-[[ -f $artwork ]] || die "$artwork is missing"
+for artwork in "$theme"/crypt-{background,field,wrong,giveup}.png; do
+	[[ -f $artwork ]] || die "$artwork is missing"
+done
 [[ -f $font ]] || die "$font is missing"
 
 export TEXTDOMAINDIR=/usr/share/locale
@@ -34,20 +45,21 @@ language=$(awk -F= '$1 == "LANG" { gsub(/"/, "", $2); print $2; exit }' /etc/loc
 language=${language:-${LANG:-}}
 language=${language%%.*}
 [[ -n $language ]] || language=en
-export LANG=$language.UTF-8
+unset LC_ALL LC_MESSAGES
+export LANG=$language.UTF-8 LANGUAGE=$language
 
 # The boot menu has GRUB's unicode font loaded next to the theme's and falls
 # back glyph by glyph. This prompt has only one font, so a language Terminus
 # cannot draw would face a row of empty boxes - worse than reading the message
 # in English. Terminus does cover Latin, Cyrillic, Greek and Hebrew; it has no
-# CJK.
+# CJK, Georgian or Gurmukhi, and lacks most Vietnamese letters.
 case $language in
-ja | ko | zh*)
+ja | ja_* | ko | ko_* | zh* | ka | ka_* | pa | pa_* | vi | vi_*)
 	if [[ -f /usr/share/grub/unicode.pf2 ]]; then
 		font=/usr/share/grub/unicode.pf2
 	else
 		# Better plain English in a font that draws than boxes.
-		export LANG=en.UTF-8
+		export LANG=en.UTF-8 LANGUAGE=en
 		language=en
 	fi
 	;;
@@ -55,13 +67,23 @@ esac
 
 mkdir -p "$dir/locale" || die "$dir is not writable"
 cp "$font" "$dir/font.pf2" || die 'the font could not be copied'
-cp "$artwork" "$dir/background.png" || die 'the artwork could not be copied'
+for name in background field wrong giveup; do
+	cp "$theme/crypt-$name.png" "$dir/$name.png" || die 'the artwork could not be copied'
+done
 # GRUB picks gfxterm's font by the name inside the file: a .pf2 starts with
 # FILE, PFF2 and the NAME section, its length then the name and a NUL.
 name_length=$(od -An -tu4 --endian=big -j16 -N4 "$font" | tr -d '[:space:]')
 [[ $(head -c 16 "$font" | tail -c 4) == NAME && $name_length =~ ^[0-9]+$ ]] ||
 	die "$font is not a GRUB font"
 font_name=$(tail -c +21 "$font" | head -c $((name_length - 1)))
+
+# Terminus is 10 pixels wide at this size and the prompt is drawn 1024 pixels
+# wide, so centering is a matter of counting characters.
+center() {
+	local text=$1 length
+	length=$(printf '%s' "$text" | LC_ALL=C.UTF-8 wc -m)
+	printf '%*s%s' $(((102 - length) / 2)) '' "$text"
+}
 
 # GRUB ships catalogs for its own strings. Reuse the one matching the system
 # and rewrite the passphrase prompt: its default spells out the disk UUID,
@@ -70,10 +92,10 @@ catalog=/boot/grub/locale/$language.mo
 # GRUB has no pt_BR for every language it has a pt for, and none at all for
 # English, where its own strings are already the source text.
 [[ -f $catalog ]] || catalog=/boot/grub/locale/${language%%_*}.mo
-if [[ -f $catalog ]] && msgunfmt "$catalog" >"$dir/catalog.po"; then
+if [[ -f $catalog ]] && msgunfmt --no-wrap "$catalog" >"$dir/catalog.po"; then
 	# Replace the translation in place. The c-format flag has to go with it:
 	# it would make msgfmt reject a translation that drops the arguments.
-	awk -v replacement="$(gettext -- 'Encryption password: ')" '
+	awk -v replacement="$(center "$(gettext -- 'Encryption password: ')")" '
 		/^#, c-format$/ { flag = $0; next }
 		/^msgid "Enter passphrase for/ {
 			print; print "msgstr \"" replacement "\""; flag = ""; inside = 1; next
@@ -89,42 +111,138 @@ else
 	# replace it; the rest of GRUB stays in its original language.
 	{
 		printf '%s\n' 'msgid ""' 'msgstr ""' \
-			'"Content-Type: text/plain; charset=UTF-8\\n"' ''
+			'"Content-Type: text/plain; charset=UTF-8\n"' ''
 		printf '%s\n' 'msgid "Enter passphrase for %s%s%s (%s): "'
-		printf 'msgstr "%s"\n' "$(gettext -- 'Encryption password: ')"
+		printf 'msgstr "%s"\n' "$(center "$(gettext -- 'Encryption password: ')")"
 	} >"$dir/prompt.po"
 fi
+# GRUB prints its messages at the left edge, outside the card: center the ones
+# this screen shows, adding those the catalog does not translate.
+LC_ALL=C.UTF-8 awk '
+	function show(id, message) {
+		if (message == "") message = id
+		printf "msgid \"%s\"\nmsgstr \"%*s%s\"\n", id, int((102 - length(message)) / 2), "", message
+		done[id] = 1
+	}
+	BEGIN {
+		wanted["Attempting to decrypt master key..."]
+		wanted["Invalid passphrase."]
+	}
+	/^msgid "/ {
+		id = substr($0, 8, length($0) - 8)
+		if (id in wanted) {
+			getline
+			show(id, substr($0, 9, length($0) - 9))
+			next
+		}
+	}
+	{ print }
+	END {
+		for (id in wanted)
+			if (!(id in done)) {
+				print ""
+				show(id, "")
+			}
+	}
+' "$dir/prompt.po" >"$dir/centered.po" || die 'the messages could not be centered'
+mv -f "$dir/centered.po" "$dir/prompt.po" || die 'the messages could not be centered'
 msgfmt -o "$dir/locale/$language.mo" "$dir/prompt.po" ||
 	die 'the translated prompt could not be compiled'
 rm -f "$dir/prompt.po"
 
-# Terminus is 10 pixels wide at this size and the prompt is drawn 1024 pixels
-# wide, so centering is a matter of counting characters.
-center() {
-	local text=$1 length
-	length=$(printf '%s' "$text" | LC_ALL=C.UTF-8 wc -m)
-	printf '%*s%s' $(((102 - length) / 2)) '' "$text"
-}
-
-# GRUB prints the prompt itself, right after this indentation, so the text
-# belongs to the catalog above and must not be repeated here.
-prompt_indent=$(center "$(gettext -- 'Encryption password: ')")
-prompt_indent=${prompt_indent%%[! ]*}
-
+# The text sits on fixed character cells, so the artwork must not be stretched:
+# unscaled, both stay aligned in whatever mode the firmware gives.
 # $crypt_dir belongs to GRUB and is expanded at boot, not by the shell.
 # shellcheck disable=SC2016
 {
-	printf 'set gfxterm_font="%s"\n' "$font_name"
+	# Our signed GRUB may carry only the regular face, and it draws this screen.
+	printf 'set gfxterm_font="%s"\n' "${font_name/ Bold / Regular }"
 	printf '%s\n' 'set locale_dir=$crypt_dir/locale' "set lang=$language" \
 		'set gfxmode=1024x768,auto' 'terminal_output gfxterm' \
-		'background_image -m stretch $crypt_dir/background.png'
+		'background_image -m normal $crypt_dir/background.png'
 	printf '%s\n' 'echo ""' 'echo ""' 'echo ""' 'echo ""' 'echo ""' 'echo ""' 'echo ""' \
-		'echo ""' 'echo ""' 'echo ""' 'echo ""' 'echo ""' 'echo ""'
+		'echo ""' 'echo ""' 'echo ""' 'echo ""' 'echo ""' 'echo ""' 'echo ""'
 	printf 'echo "%s"\n' "$(center "$(gettext -- 'This disk is protected by encryption')")"
 	printf '%s\n' 'echo ""'
 	printf 'echo "%s"\n' "$(center "$(gettext -- 'Type the disk password to continue')")"
 	printf '%s\n' 'echo ""'
 	printf 'echo "%s"\n' "$(center "$(gettext -- 'It does not appear while you type')")"
 	printf '%s\n' 'echo ""'
-	printf 'echo -n "%s"\n' "$prompt_indent"
 } >"$dir/prompt.cfg" || die 'prompt.cfg could not be written'
+
+# unlock.cfg places its text and the field on Terminus's 10x20 cells. A failed
+# cryptomount does not say why, so the last screen does not blame the password.
+[[ $font == */ter-* ]] || exit 0
+
+# The passphrase is typed inside the field the artwork draws, so the prompt is
+# only the padding that puts the cursor there. GRUB's messages about an attempt
+# are blanked: the screen is redrawn right after them.
+mkdir -p "$dir/unlock-locale" || die "$dir is not writable"
+{
+	printf '%s\n' 'msgid ""' 'msgstr ""' '"Content-Type: text/plain; charset=UTF-8\n"' ''
+	printf 'msgid "Enter passphrase for %%s%%s%%s (%%s): "\nmsgstr "%37s"\n\n' ''
+	printf '%s\n' 'msgid "Attempting to decrypt master key..."' 'msgstr " "' '' \
+		'msgid "Invalid passphrase."' 'msgstr " "'
+} | msgfmt -o "$dir/unlock-locale/$language.mo" - || die 'the field prompt could not be compiled'
+
+# One centered line in COLOR, safe inside GRUB's double quotes.
+say() {
+	local color=$1 text
+	text=$(center "$2")
+	text=${text//\\/\\\\}
+	text=${text//\"/\\\"}
+	text=${text//\$/\\\$}
+	printf 'set color_normal=%s/black\necho "%s"\n' "$color" "$text"
+}
+
+top=$(printf 'echo ""\n%.0s' {1..19})
+
+# $crypt_dir and $crypt_uuid belong to GRUB.
+# shellcheck disable=SC2016
+{
+	printf 'set gfxterm_font="%s"\n' "$font_name"
+	printf '%s\n' 'set locale_dir=$crypt_dir/unlock-locale' "set lang=$language" \
+		'set gfxmode=1024x768' \
+		'if terminal_output gfxterm; then' \
+		'set cryptodisk_passphrase_tries=1' \
+		'set crypt_image=field' \
+		'set crypt_done=' \
+		'for crypt_try in 1 2 3 4 5; do' \
+		'background_image -m normal $crypt_dir/$crypt_image.png' \
+		'clear' "$top" \
+		'if [ $crypt_image = field ]; then'
+	say white "$(gettext -- 'Type the disk password and press Enter')"
+	say light-gray "$(gettext -- 'Nothing appears as you type. After Enter, please wait.')"
+	printf '%s\n' 'else'
+	say white "$(gettext -- 'Wrong password. Try again.')"
+	say light-gray "$(gettext -- 'Check Caps Lock. After Enter, please wait.')"
+	printf '%s\n' 'fi' 'set color_normal=light-gray/black'
+	printf 'echo "%49s$crypt_step"\n' ''
+	printf '%s\n' 'echo ""' \
+		'if cryptomount -u $crypt_uuid; then' 'set crypt_done=1' 'break' 'fi' \
+		'set crypt_image=wrong' \
+		'done' \
+		'if [ -z "$crypt_done$crypt_step" ]; then' \
+		'background_image -m normal $crypt_dir/giveup.png' \
+		'clear' "$top"
+	say white "$(gettext -- 'The disk could not be unlocked.')"
+	say light-gray "$(gettext -- 'Check Caps Lock and the keyboard.')"
+	printf '%s\n' 'echo ""'
+	say light-gray "$(gettext -- 'Press Enter to restart and try again.')"
+	printf 'echo -n "%51s"\n' ''
+	printf '%s\n' 'read crypt_answer' 'reboot' 'fi' \
+		'unset cryptodisk_passphrase_tries' \
+		'set color_normal=light-gray/black' \
+		'set locale_dir=$crypt_dir/locale' \
+		'if [ -z "$crypt_done" ]; then' 'clear' 'source $crypt_dir/prompt.cfg' 'fi' \
+		'else' \
+		'clear' \
+		'source $crypt_dir/prompt.cfg' \
+		'fi'
+} >"$dir/unlock.cfg" || die 'unlock.cfg could not be written'
+
+# A script GRUB cannot parse would leave only its command line.
+if ! grub-script-check "$dir/unlock.cfg"; then
+	rm -f "$dir/unlock.cfg"
+	printf '%s\n' 'crypt-prompt: unlock.cfg is not valid GRUB script and was left out' >&2
+fi

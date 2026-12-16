@@ -33,7 +33,7 @@ theme_directory=/boot/grub/themes/biglinux
 prompt_maker=/usr/lib/grub-theme-biglinux/crypt-prompt
 esp=/boot/efi
 
-for tool in grub-mkimage grub-script-check cryptsetup findmnt tar awk; do
+for tool in grub-mkimage grub-script-check grub-probe cryptsetup findmnt tar awk; do
 	command -v "$tool" >/dev/null || bail "$tool is unavailable"
 done
 
@@ -41,7 +41,8 @@ done
 [[ -d /sys/firmware/efi ]] || exit 0
 
 # The prompt only exists when GRUB has to unlock the root device itself, and
-# the UUID has to come from that device: other LUKS volumes may be attached.
+# the UUIDs have to come from its file system: other LUKS volumes may be
+# attached.
 root_source=$(findmnt -no SOURCE /)
 # On Btrfs findmnt appends the subvolume, as in /dev/mapper/luks-x[/@].
 root_source=${root_source%%[*}
@@ -50,8 +51,32 @@ root_mapper=${root_source##*/}
 backing_device=$(cryptsetup status "$root_mapper" 2>/dev/null |
 	awk '$1 == "device:" { print $2; exit }')
 [[ -n $backing_device ]] || exit 0
-crypt_uuid=$(cryptsetup luksUUID "$backing_device" 2>/dev/null | tr -d -)
-[[ -n $crypt_uuid ]] || bail "no LUKS UUID found for $backing_device"
+luks_uuid=$(cryptsetup luksUUID "$backing_device" 2>/dev/null)
+[[ -n $luks_uuid ]] || bail "no LUKS UUID found for $backing_device"
+crypt_uuid=${luks_uuid//-/}
+
+# Btrfs can span several encrypted disks, and GRUB has to open them all. The
+# one holding / stays first. A GRUB binary naming one of them, or written here
+# before, is ours; grub-install may spell a LUKS UUID with its dashes.
+crypt_uuids=("$crypt_uuid")
+backing_devices=("$backing_device")
+ours=(-e "$signature" -e "$crypt_uuid" -e "$luks_uuid")
+devices=$(grub-probe --target=device /boot/grub 2>/dev/null) ||
+	bail 'grub-probe cannot tell which disks hold /boot/grub'
+[[ -n $devices ]] || bail 'grub-probe named no disk for /boot/grub'
+while read -r device; do
+	backing=$(cryptsetup status "$device" 2>/dev/null |
+		awk '$1 == "device:" { print $2; exit }')
+	# A member of the file system that is not encrypted needs no unlocking.
+	[[ -n $backing ]] || continue
+	luks_uuid=$(cryptsetup luksUUID "$backing" 2>/dev/null)
+	[[ -n $luks_uuid ]] || bail "no LUKS UUID found for $backing"
+	uuid=${luks_uuid//-/}
+	[[ " ${crypt_uuids[*]} " != *" $uuid "* ]] || continue
+	crypt_uuids+=("$uuid")
+	backing_devices+=("$backing")
+	ours+=(-e "$uuid" -e "$luks_uuid")
+done <<<"$devices"
 
 # The image points GRUB at /boot/grub inside the encrypted root, so that has to
 # be where /boot/grub really is. It is not when /boot is a filesystem or a
@@ -101,7 +126,7 @@ case ${#candidates[@]} in
 	# the first run our own signature is there as well.
 	target=
 	for candidate in "${candidates[@]}"; do
-		if grep -aqF "$signature" "$candidate" || grep -aqF "$crypt_uuid" "$candidate"; then
+		if grep -aqF "${ours[@]}" "$candidate"; then
 			target=$candidate
 			break
 		fi
@@ -119,6 +144,38 @@ workspace=$(mktemp -d) || bail 'no temporary directory available'
 trap 'rm -rf "$workspace"' EXIT
 "$prompt_maker" "$workspace" || bail 'the prompt could not be prepared'
 
+# The redrawn screen runs in GRUB's normal mode and returns here once the disk
+# is open; without it, the prompt is drawn once by the rescue parser.
+packed=(font.pf2 background.png locale)
+if [[ -f $workspace/unlock.cfg ]]; then
+	grub-script-check "$workspace/unlock.cfg" >/dev/null 2>&1 ||
+		bail 'the generated unlock screen is not valid GRUB script'
+	# Without graphics unlock.cfg falls back to prompt.cfg, and cryptomount has
+	# to ask before normal mode is left: leaving it clears the screen.
+	# shellcheck disable=SC2016
+	{
+		for index in "${!crypt_uuids[@]}"; do
+			printf '%s\n' "set crypt_uuid=${crypt_uuids[index]}"
+			if ((${#crypt_uuids[@]} > 1)); then
+				printf '%s\n' "set crypt_step=$((index + 1))/${#crypt_uuids[@]}"
+			fi
+			printf '%s\n' 'source $crypt_dir/unlock.cfg' "cryptomount -u ${crypt_uuids[index]}"
+		done
+		printf '%s\n' 'normal_exit'
+	} >"$workspace/unlock-boot.cfg" || bail 'the unlock screen could not be written'
+	packed+=(prompt.cfg unlock.cfg unlock-boot.cfg unlock-locale field.png wrong.png giveup.png)
+fi
+
+# With several disks any of them may be the one that is missing, so the file
+# system is searched for rather than taken from the first.
+find_root=()
+if ((${#crypt_uuids[@]} > 1)); then
+	fs_uuid=$(grub-probe --target=fs_uuid /boot/grub 2>/dev/null) ||
+		bail 'grub-probe cannot find the file system of /boot/grub'
+	[[ -n $fs_uuid ]] || bail 'grub-probe gave no UUID for the file system of /boot/grub'
+	find_root=("search --no-floppy --fs-uuid --set=root $fs_uuid")
+fi
+
 # $root and $prefix belong to GRUB and are expanded at boot, not by the shell.
 # shellcheck disable=SC2016
 {
@@ -127,14 +184,19 @@ trap 'rm -rf "$workspace"' EXIT
 	printf 'insmod %s\n' all_video efi_gop video_bochs video_cirrus video \
 		gfxterm gfxterm_background font png gettext
 	printf '%s\n' 'loadfont /font.pf2'
-	cat "$workspace/prompt.cfg"
-	# Unlock this volume only: -a would also prompt for unrelated LUKS disks.
+	if [[ -f $workspace/unlock.cfg ]]; then
+		printf '%s\n' 'normal (memdisk)/unlock-boot.cfg'
+	else
+		cat "$workspace/prompt.cfg"
+	fi
+	# Unlock these volumes only: -a would also prompt for unrelated LUKS disks.
 	# Clearing the artwork lets the boot menu render with its own theme.
 	# The prefix needs the device in parentheses, exactly like grub.cfg writes
 	# it: root holds a bare name, so "$root/..." would not resolve and GRUB
 	# would unlock the disk and then drop to its command prompt.
-	printf '%s\n' "cryptomount -u $crypt_uuid" 'background_image' 'clear' \
-		"set root=cryptouuid/$crypt_uuid" "set prefix=(\$root)${subvolume:-}/boot/grub" \
+	printf 'cryptomount -u %s\n' "${crypt_uuids[@]}"
+	printf '%s\n' 'background_image' 'clear' "set root=cryptouuid/$crypt_uuid" \
+		"${find_root[@]}" "set prefix=(\$root)${subvolume:-}/boot/grub" \
 		'insmod normal' 'normal'
 } >"$workspace/early-grub.cfg" || bail 'the early configuration could not be written'
 
@@ -143,7 +205,7 @@ trap 'rm -rf "$workspace"' EXIT
 grub-script-check "$workspace/early-grub.cfg" >/dev/null 2>&1 ||
 	bail 'the generated early configuration is not valid GRUB script'
 
-tar cf "$workspace/memdisk.tar" -C "$workspace" font.pf2 background.png locale ||
+tar cf "$workspace/memdisk.tar" -C "$workspace" "${packed[@]}" ||
 	bail 'the memdisk could not be packed'
 
 # Everything used before /boot is reachable has to live in the image: the
@@ -155,14 +217,14 @@ modules=(
 	gcry_rijndael gcry_sha256 gcry_sha512
 	all_video efi_gop video_bochs video_cirrus video
 	gfxterm gfxterm_background font png gettext
-	echo test loadenv linux halt reboot minicmd
+	echo test loadenv linux halt reboot minicmd read
 )
 
 # The list above covers the defaults the installer produces. A volume built
 # with another cipher or hash needs its own module, and without it GRUB rejects
 # the right passphrase forever - the stock image avoids this by probing the
 # device, so this has to as well.
-dump=$(cryptsetup luksDump "$backing_device" 2>/dev/null)
+dump=$(for device in "${backing_devices[@]}"; do cryptsetup luksDump "$device" 2>/dev/null; done)
 for algorithm in serpent:gcry_serpent twofish:gcry_twofish camellia:gcry_camellia \
 	sha1:gcry_sha1 ripemd160:gcry_rmd160 whirlpool:gcry_whirlpool; do
 	[[ $dump == *"${algorithm%%:*}"* ]] && modules+=("${algorithm##*:}")
@@ -190,7 +252,7 @@ grub-mkimage -c "$workspace/early-grub.cfg" -o "$workspace/grubx64.efi" \
 # wrote a bare $root, and the machine unlocked the disk and then sat at the
 # grub> prompt. Reading it back out of the built image is the only check that
 # proves what GRUB will actually see.
-for marker in cryptodisk luks2 argon2 btrfs ext2 "$crypt_uuid" "$signature" "$prefix"; do
+for marker in cryptodisk luks2 argon2 btrfs ext2 "${crypt_uuids[@]}" "$signature" "$prefix"; do
 	grep -aqF "$marker" "$workspace/grubx64.efi" ||
 		bail "the generated image is missing $marker"
 done
@@ -271,7 +333,7 @@ install_image "$target" || {
 # GRUB, known the way the target is. Its failure is not fatal: the machine
 # still boots through the entry above.
 fallback=$esp/EFI/boot/bootx64.efi
-if [[ -f $fallback ]] && { grep -aqF "$signature" "$fallback" || grep -aqF "$crypt_uuid" "$fallback"; }; then
+if [[ -f $fallback ]] && grep -aqF "${ours[@]}" "$fallback"; then
 	install_image "$fallback" ||
 		printf '%s\n' "grub-theme-biglinux-crypt: $fallback is unchanged" >&2
 fi

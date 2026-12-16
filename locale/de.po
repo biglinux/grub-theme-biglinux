@@ -13,3 +13,24 @@ msgstr "Es wird bei der Eingabe nicht angezeigt"
 
 msgid "Encryption password: "
 msgstr "Verschlüsselungskennwort: "
+
+msgid "Type the disk password and press Enter"
+msgstr "Datenträgerkennwort eingeben und Enter drücken"
+
+msgid "Nothing appears as you type. After Enter, please wait."
+msgstr "Die Eingabe bleibt unsichtbar. Nach Enter bitte warten."
+
+msgid "Wrong password. Try again."
+msgstr "Falsches Kennwort. Bitte erneut versuchen."
+
+msgid "Check Caps Lock. After Enter, please wait."
+msgstr "Feststelltaste prüfen. Nach Enter bitte warten."
+
+msgid "The disk could not be unlocked."
+msgstr "Der Datenträger ließ sich nicht entsperren."
+
+msgid "Check Caps Lock and the keyboard."
+msgstr "Feststelltaste und Tastatur prüfen."
+
+msgid "Press Enter to restart and try again."
+msgstr "Enter drücken, um neu zu starten."

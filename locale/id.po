@@ -13,3 +13,24 @@ msgstr "Kata sandi tidak tampil saat diketik"
 
 msgid "Encryption password: "
 msgstr "Kata sandi enkripsi: "
+
+msgid "Type the disk password and press Enter"
+msgstr "Ketik kata sandi disk lalu tekan Enter"
+
+msgid "Nothing appears as you type. After Enter, please wait."
+msgstr "Ketikan tidak terlihat. Setelah Enter, tunggu."
+
+msgid "Wrong password. Try again."
+msgstr "Kata sandi salah. Coba lagi."
+
+msgid "Check Caps Lock. After Enter, please wait."
+msgstr "Periksa Caps Lock. Setelah Enter, tunggu."
+
+msgid "The disk could not be unlocked."
+msgstr "Disk tidak dapat dibuka."
+
+msgid "Check Caps Lock and the keyboard."
+msgstr "Periksa Caps Lock dan papan ketik."
+
+msgid "Press Enter to restart and try again."
+msgstr "Tekan Enter untuk memulai ulang dan mencoba lagi."

@@ -14,3 +14,24 @@ msgstr ""
 
 msgid "Encryption password: "
 msgstr ""
+
+msgid "Type the disk password and press Enter"
+msgstr ""
+
+msgid "Nothing appears as you type. After Enter, please wait."
+msgstr ""
+
+msgid "Wrong password. Try again."
+msgstr ""
+
+msgid "Check Caps Lock. After Enter, please wait."
+msgstr ""
+
+msgid "The disk could not be unlocked."
+msgstr ""
+
+msgid "Check Caps Lock and the keyboard."
+msgstr ""
+
+msgid "Press Enter to restart and try again."
+msgstr ""

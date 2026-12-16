@@ -13,3 +13,24 @@ msgstr "Он не отображается при вводе"
 
 msgid "Encryption password: "
 msgstr "Пароль шифрования: "
+
+msgid "Type the disk password and press Enter"
+msgstr "Введите пароль диска и нажмите Enter"
+
+msgid "Nothing appears as you type. After Enter, please wait."
+msgstr "Ввод не отображается. После Enter подождите."
+
+msgid "Wrong password. Try again."
+msgstr "Неверный пароль. Попробуйте ещё раз."
+
+msgid "Check Caps Lock. After Enter, please wait."
+msgstr "Проверьте Caps Lock. После Enter подождите."
+
+msgid "The disk could not be unlocked."
+msgstr "Не удалось разблокировать диск."
+
+msgid "Check Caps Lock and the keyboard."
+msgstr "Проверьте Caps Lock и клавиатуру."
+
+msgid "Press Enter to restart and try again."
+msgstr "Нажмите Enter, чтобы перезагрузить."

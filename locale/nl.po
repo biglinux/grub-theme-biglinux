@@ -13,3 +13,24 @@ msgstr "Het verschijnt niet tijdens het typen"
 
 msgid "Encryption password: "
 msgstr "Versleutelingswachtwoord: "
+
+msgid "Type the disk password and press Enter"
+msgstr "Typ het schijfwachtwoord en druk op Enter"
+
+msgid "Nothing appears as you type. After Enter, please wait."
+msgstr "Wat u typt blijft onzichtbaar. Wacht na Enter."
+
+msgid "Wrong password. Try again."
+msgstr "Onjuist wachtwoord. Probeer het opnieuw."
+
+msgid "Check Caps Lock. After Enter, please wait."
+msgstr "Controleer Caps Lock. Wacht na Enter."
+
+msgid "The disk could not be unlocked."
+msgstr "De schijf kon niet worden ontgrendeld."
+
+msgid "Check Caps Lock and the keyboard."
+msgstr "Controleer Caps Lock en het toetsenbord."
+
+msgid "Press Enter to restart and try again."
+msgstr "Druk op Enter om opnieuw te starten."

@@ -13,3 +13,24 @@ msgstr "Nu apare în timp ce tastați"
 
 msgid "Encryption password: "
 msgstr "Parola de criptare: "
+
+msgid "Type the disk password and press Enter"
+msgstr "Tastați parola discului și apăsați Enter"
+
+msgid "Nothing appears as you type. After Enter, please wait."
+msgstr "Nu apare nimic când tastați. După Enter, așteptați."
+
+msgid "Wrong password. Try again."
+msgstr "Parolă greșită. Încercați din nou."
+
+msgid "Check Caps Lock. After Enter, please wait."
+msgstr "Verificați Caps Lock. După Enter, așteptați."
+
+msgid "The disk could not be unlocked."
+msgstr "Discul nu a putut fi deblocat."
+
+msgid "Check Caps Lock and the keyboard."
+msgstr "Verificați Caps Lock și tastatura."
+
+msgid "Press Enter to restart and try again."
+msgstr "Apăsați Enter pentru a reporni și a reîncerca."

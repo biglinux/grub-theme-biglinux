@@ -13,3 +13,24 @@ msgstr "Nie pojawia się podczas pisania"
 
 msgid "Encryption password: "
 msgstr "Hasło szyfrowania: "
+
+msgid "Type the disk password and press Enter"
+msgstr "Wpisz hasło dysku i naciśnij Enter"
+
+msgid "Nothing appears as you type. After Enter, please wait."
+msgstr "Wpisywane znaki są ukryte. Po Enter poczekaj."
+
+msgid "Wrong password. Try again."
+msgstr "Błędne hasło. Spróbuj ponownie."
+
+msgid "Check Caps Lock. After Enter, please wait."
+msgstr "Sprawdź Caps Lock. Po Enter poczekaj."
+
+msgid "The disk could not be unlocked."
+msgstr "Nie udało się odblokować dysku."
+
+msgid "Check Caps Lock and the keyboard."
+msgstr "Sprawdź Caps Lock i klawiaturę."
+
+msgid "Press Enter to restart and try again."
+msgstr "Naciśnij Enter, aby uruchomić ponownie."

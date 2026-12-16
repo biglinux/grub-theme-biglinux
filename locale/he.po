@@ -13,3 +13,24 @@ msgstr "היא אינה מוצגת בזמן ההקלדה"
 
 msgid "Encryption password: "
 msgstr "סיסמת ההצפנה: "
+
+msgid "Type the disk password and press Enter"
+msgstr "יש להקליד את סיסמת הכונן וללחוץ Enter"
+
+msgid "Nothing appears as you type. After Enter, please wait."
+msgstr "ההקלדה אינה מוצגת. לאחר Enter יש להמתין."
+
+msgid "Wrong password. Try again."
+msgstr "סיסמה שגויה. יש לנסות שוב."
+
+msgid "Check Caps Lock. After Enter, please wait."
+msgstr "יש לבדוק את Caps Lock. לאחר Enter יש להמתין."
+
+msgid "The disk could not be unlocked."
+msgstr "לא ניתן היה לפתוח את נעילת הכונן."
+
+msgid "Check Caps Lock and the keyboard."
+msgstr "יש לבדוק את Caps Lock ואת המקלדת."
+
+msgid "Press Enter to restart and try again."
+msgstr "יש ללחוץ Enter להפעלה מחדש ולניסיון נוסף."

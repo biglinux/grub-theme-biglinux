@@ -13,3 +13,24 @@ msgstr "Mật khẩu không hiện khi bạn gõ"
 
 msgid "Encryption password: "
 msgstr "Mật khẩu mã hóa: "
+
+msgid "Type the disk password and press Enter"
+msgstr "Nhập mật khẩu đĩa rồi nhấn Enter"
+
+msgid "Nothing appears as you type. After Enter, please wait."
+msgstr "Chữ bạn gõ không hiện. Sau khi nhấn Enter, hãy đợi."
+
+msgid "Wrong password. Try again."
+msgstr "Sai mật khẩu. Hãy thử lại."
+
+msgid "Check Caps Lock. After Enter, please wait."
+msgstr "Kiểm tra Caps Lock. Sau khi nhấn Enter, hãy đợi."
+
+msgid "The disk could not be unlocked."
+msgstr "Không thể mở khóa đĩa."
+
+msgid "Check Caps Lock and the keyboard."
+msgstr "Kiểm tra Caps Lock và bàn phím."
+
+msgid "Press Enter to restart and try again."
+msgstr "Nhấn Enter để khởi động lại và thử lại."
